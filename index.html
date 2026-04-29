@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Métodos Numéricos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ─── THEME VARIABLES ──────────────────────────────────────────────────────── */
+:root {
+  --bg: #dce8f0;
+  --bg2: #c8dce8;
+  --sidebar-bg: rgba(200,220,232,0.92);
+  --card-bg: #ffffff;
+  --header-bg: rgba(232,242,248,0.96);
+  --tab-active: #ffffff;
+  --tab-inactive: rgba(176,200,216,0.7);
+  --accent-green: #3d9b6b;
+  --accent-green-light: #55be86;
+  --accent-blue: #2e70b8;
+  --accent-blue-light: #4a93d4;
+  --accent-teal: #2d9eaa;
+  --text-dark: #0f1e2e;
+  --text-mid: #2c4a60;
+  --text-light: #5a7a8e;
+  --border: rgba(255,255,255,0.72);
+  --border-subtle: rgba(100,160,200,0.18);
+  --shadow: 0 4px 24px rgba(20,60,100,0.12);
+  --shadow-card: 0 2px 16px rgba(20,60,100,0.11);
+  --shadow-hover: 0 14px 44px rgba(20,60,100,0.20);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --transition: 0.26s cubic-bezier(.4,0,.2,1);
+  --glass: rgba(255,255,255,0.55);
+  --panel-bg: #ffffff;
+  --panel-text: #0f1e2e;
+  --aside-card: rgba(255,255,255,0.42);
+  --input-bg: rgba(255,255,255,0.72);
+  --card-grid-bg: linear-gradient(145deg,#f4faff 0%,#eaf4f8 100%);
+  --hint: #b8d4e0;
+  --watermark: rgba(40,90,130,0.09);
+}
+[data-theme="dark"] {
+  --bg: #0d1b2a;
+  --bg2: #0a1622;
+  --sidebar-bg: rgba(15,30,48,0.96);
+  --card-bg: #142135;
+  --header-bg: rgba(12,24,38,0.97);
+  --tab-active: #1a304d;
+  --tab-inactive: rgba(30,55,80,0.7);
+  --accent-green: #3fb878;
+  --accent-green-light: #55d491;
+  --accent-blue: #4a9adf;
+  --accent-blue-light: #6ab8f5;
+  --accent-teal: #35c0d0;
+  --text-dark: #e6f0f8;
+  --text-mid: #90b8d0;
+  --text-light: #5a7e94;
+  --border: rgba(50,90,130,0.4);
+  --border-subtle: rgba(50,100,150,0.2);
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-card: 0 2px 16px rgba(0,0,0,0.35);
+  --shadow-hover: 0 14px 44px rgba(0,0,0,0.5);
+  --glass: rgba(20,40,65,0.7);
+  --panel-bg: #142135;
+  --panel-text: #e0eef8;
+  --aside-card: rgba(20,45,75,0.5);
+  --input-bg: rgba(20,45,75,0.6);
+  --card-grid-bg: linear-gradient(145deg,#152033 0%,#111c2c 100%);
+  --hint: #2a4a68;
+  --watermark: rgba(50,120,200,0.07);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { transition: background var(--transition); }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text-dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* subtle animated background pattern */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 40% at 80% 10%, rgba(90,160,220,0.13) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 35% at 10% 80%, rgba(60,140,100,0.10) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 60% 95%, rgba(50,130,210,0.08) 0%, transparent 55%);
+  transition: opacity var(--transition);
+}
+
+/* ─── HEADER ─────────────────────────────────────────────────── */
+header {
+  background: var(--header-bg);
+  border-bottom: 1.5px solid var(--border);
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 2px 18px rgba(20,60,100,0.09);
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header-logo-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-teal));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 3px 10px rgba(46,112,184,0.35);
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.header-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text-dark);
+  letter-spacing: -0.2px;
+}
+
+.header-search-wrap {
+  margin-left: 10px;
+  flex: 1;
+  max-width: 210px;
+  position: relative;
+}
+.header-search-wrap .s-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.82rem;
+  color: var(--text-light);
+  pointer-events: none;
+}
+.header-search {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 7px 14px 7px 30px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.86rem;
+  color: var(--text-mid);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+.header-search:focus {
+  border-color: var(--accent-blue-light);
+  box-shadow: 0 0 0 3px rgba(74,147,212,0.16);
+}
+
+.header-clock-wrap {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-clock {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  letter-spacing: 1.5px;
+  min-width: 74px;
+  text-align: center;
+  background: var(--aside-card);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 4px 10px;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* ─── THEME TOGGLE ───────────────────────────────────────────── */
+.theme-toggle {
+  width: 34px; height: 34px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: var(--aside-card);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--text-light);
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.theme-toggle:hover {
+  border-color: var(--accent-blue-light);
+  color: var(--accent-blue);
+  transform: rotate(20deg) scale(1.08);
+  box-shadow: 0 3px 12px rgba(74,147,212,0.22);
+}
+.theme-toggle .t-sun,
+.theme-toggle .t-moon {
+  position: absolute;
+  transition: opacity 0.3s, transform 0.3s;
+}
+[data-theme="light"] .t-sun  { opacity: 1; transform: rotate(0deg); }
+[data-theme="light"] .t-moon { opacity: 0; transform: rotate(-90deg); }
+[data-theme="dark"]  .t-sun  { opacity: 0; transform: rotate(90deg); }
+[data-theme="dark"]  .t-moon { opacity: 1; transform: rotate(0deg); }
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.avatar {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+  box-shadow: 0 2px 8px rgba(46,112,184,0.3);
+}
+.header-username {
+  font-size: 0.8rem;
+  color: var(--text-mid);
+  font-weight: 600;
+}
+
+/* ─── TABS ─────────────────────────────────────────────────── */
+.tabs-bar {
+  background: var(--header-bg);
+  border-bottom: 1.5px solid var(--border);
+  display: flex;
+  padding: 0 24px;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: background var(--transition);
+}
+.tabs-bar::-webkit-scrollbar { display: none; }
+
+.tab {
+  padding: 12px 22px 10px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  border-radius: 12px 12px 0 0;
+  border: 1.5px solid transparent;
+  border-bottom: none;
+  background: var(--tab-inactive);
+  color: var(--text-light);
+  white-space: nowrap;
+  transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+  position: relative;
+  top: 1.5px;
+  letter-spacing: 0.2px;
+}
+.tab.active {
+  background: var(--tab-active);
+  color: var(--accent-blue);
+  border-color: var(--border);
+  border-bottom-color: var(--tab-active);
+  box-shadow: 0 -3px 12px rgba(46,112,184,0.10);
+}
+.tab:hover:not(.active) {
+  background: var(--glass);
+  color: var(--text-dark);
+}
+
+/* ─── LAYOUT ──────────────────────────────────────────────── */
+.layout {
+  display: flex;
+  min-height: calc(100vh - 60px - 44px);
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── SIDEBAR ─────────────────────────────────────────────── */
+aside {
+  width: 215px;
+  min-width: 215px;
+  background: var(--sidebar-bg);
+  border-right: 1.5px solid var(--border);
+  padding: 24px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.av-watermark {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Syne', sans-serif;
+  font-size: 3.8rem;
+  font-weight: 800;
+  color: var(--watermark);
+  letter-spacing: -4px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.sidebar-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: var(--text-light);
+  padding: 4px 8px;
+  margin-top: 8px;
+}
+
+/* Sidebar stat cards */
+.sidebar-stat-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.sidebar-stat {
+  flex: 1;
+  background: var(--aside-card);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.sidebar-stat-num {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: var(--accent-blue);
+  line-height: 1;
+}
+.sidebar-stat-label {
+  font-size: 0.63rem;
+  color: var(--text-light);
+  margin-top: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.sidebar-btn {
+  background: var(--aside-card);
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 13px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.84rem;
+  color: var(--text-mid);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition), color var(--transition), transform var(--transition), border-color var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.sidebar-btn .sb-icon {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.sidebar-btn:hover {
+  background: var(--glass);
+  color: var(--accent-blue);
+  border-color: var(--accent-blue-light);
+  transform: translateX(3px);
+}
+
+/* progress bar in sidebar */
+.sidebar-progress-wrap {
+  background: var(--aside-card);
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  padding: 12px;
+  margin-top: 4px;
+}
+.sidebar-progress-label {
+  font-size: 0.72rem;
+  color: var(--text-light);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+}
+.sidebar-progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.sidebar-progress-fill {
+  height: 100%;
+  width: 33%;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-teal));
+  border-radius: 4px;
+  animation: progressLoad 1.2s ease forwards;
+}
+@keyframes progressLoad {
+  from { width: 0; }
+  to   { width: 33%; }
+}
+
+/* ─── MAIN GRID ───────────────────────────────────────────── */
+main {
+  flex: 1;
+  padding: 28px 26px 52px;
+  display: none;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  align-content: flex-start;
+  background: var(--card-grid-bg);
+  transition: background var(--transition);
+}
+main.visible { display: grid; }
+
+/* ─── UNIT HEADER ─────────────────────────────────────────── */
+.unit-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 4px;
+  padding-bottom: 16px;
+  border-bottom: 1.5px solid var(--border-subtle);
+}
+.unit-header-badge {
+  width: 46px; height: 46px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-teal));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(46,112,184,0.3);
+  flex-shrink: 0;
+}
+.unit-header-info {}
+.unit-header-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.28rem;
+  color: var(--text-dark);
+  letter-spacing: -0.3px;
+}
+.unit-header-sub {
+  font-size: 0.78rem;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* ─── TOPIC CARDS ─────────────────────────────────────────── */
+.topic-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  border: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.topic-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  opacity: 0;
+  background: linear-gradient(135deg, rgba(74,147,212,0.04), rgba(61,155,107,0.04));
+  transition: opacity var(--transition);
+  pointer-events: none;
+}
+.topic-card:hover {
+  transform: translateY(-5px) scale(1.015);
+  box-shadow: var(--shadow-hover);
+  border-color: rgba(74,147,212,0.35);
+}
+.topic-card:hover::after { opacity: 1; }
+
+/* Colorful top bar per unit */
+.topic-card-header {
+  padding: 14px 16px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  z-index: 0;
+}
+
+/* Each unit gets a different gradient — set via JS */
+.card-hue-1 { background: linear-gradient(110deg, #2d9eaa 0%, #3d9b6b 100%); }
+.card-hue-2 { background: linear-gradient(110deg, #2e70b8 0%, #4a93d4 100%); }
+.card-hue-3 { background: linear-gradient(110deg, #5a3ecf 0%, #3a7bbf 100%); }
+.card-hue-4 { background: linear-gradient(110deg, #c0474b 0%, #e0864a 100%); }
+.card-hue-5 { background: linear-gradient(110deg, #7c4fcf 0%, #3a9ecc 100%); }
+.card-hue-6 { background: linear-gradient(110deg, #3a9e6b 0%, #2d9eaa 100%); }
+
+.topic-card-icon {
+  width: 30px; height: 30px;
+  background: rgba(255,255,255,0.22);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+  z-index: 1;
+  backdrop-filter: blur(4px);
+}
+.topic-card-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #fff;
+  letter-spacing: -0.1px;
+  z-index: 1;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.18);
+}
+
+/* card body with SVG visual */
+.topic-card-body {
+  background: var(--card-bg);
+  flex: 1;
+  min-height: 150px;
+  padding: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: background var(--transition);
+}
+
+.card-svg-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 10px 6px;
+  opacity: 0.9;
+}
+.card-svg-area svg {
+  max-width: 100%;
+  max-height: 90px;
+  transition: transform 0.3s ease;
+}
+.topic-card:hover .card-svg-area svg {
+  transform: scale(1.04);
+}
+
+.topic-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px 12px;
+}
+.topic-card-hint {
+  font-size: 0.72rem;
+  color: var(--hint);
+  font-style: italic;
+}
+.topic-card-arrow {
+  width: 26px; height: 26px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-teal));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-size: 0.72rem;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity var(--transition), transform var(--transition);
+}
+.topic-card:hover .topic-card-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ─── MODAL / PANEL ──────────────────────────────────────── */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(8,20,36,0.48);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.overlay.open { display: flex; animation: fadeIn .22s ease; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.panel {
+  background: var(--panel-bg);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 70px rgba(8,20,36,0.3);
+  width: 90%;
+  max-width: 570px;
+  max-height: 88vh;
+  overflow-y: auto;
+  animation: slideUp .28s cubic-bezier(.4,0,.2,1);
+  border: 1.5px solid var(--border);
+  transition: background var(--transition), border-color var(--transition);
+}
+@keyframes slideUp { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.panel-header {
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-teal));
+  padding: 20px 22px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--radius) var(--radius) 0 0;
+  position: relative;
+  overflow: hidden;
+}
+.panel-header::before {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 100px; height: 100px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+}
+.panel-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  z-index: 1;
+}
+.panel-close {
+  background: rgba(255,255,255,0.18);
+  border: none;
+  border-radius: 9px;
+  width: 32px; height: 32px;
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--transition);
+  z-index: 1;
+}
+.panel-close:hover { background: rgba(255,255,255,0.32); }
+
+.panel-body { padding: 24px; }
+
+.panel-section-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--border-subtle);
+  transition: color var(--transition);
+}
+.panel-text {
+  font-size: 0.86rem;
+  color: var(--text-mid);
+  line-height: 1.68;
+  margin-bottom: 14px;
+  transition: color var(--transition);
+}
+.formula-block {
+  background: var(--aside-card);
+  border-left: 3px solid var(--accent-blue);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 11px 15px;
+  margin: 10px 0 14px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.88rem;
+  color: var(--accent-blue);
+  transition: background var(--transition);
+}
+
+/* panel body inherited style for content */
+#panelBody {
+  color: var(--panel-text);
+  transition: color var(--transition);
+}
+#panelBody strong { color: var(--text-dark); }
+#panelBody code {
+  background: var(--aside-card);
+  color: var(--accent-blue);
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 0.88rem;
+  font-family: 'Courier New', monospace;
+}
+#panelBody input {
+  background: var(--input-bg) !important;
+  color: var(--text-dark) !important;
+  border-color: var(--border) !important;
+  transition: background var(--transition), color var(--transition);
+}
+#panelBody button {
+  transition: opacity 0.2s, transform 0.15s;
+}
+#panelBody button:hover { opacity: 0.88; transform: scale(0.99); }
+
+/* ─── EMPTY STATE ─────────────────────────────────────────── */
+.empty-state {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-light);
+  font-size: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.empty-state-icon { font-size: 2.8rem; opacity: 0.32; }
+
+/* ─── SCROLLBAR ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-blue-light); }
+
+/* ─── MOBILE NAV BAR ──────────────────────────────────────── */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 62px;
+  background: var(--header-bg);
+  border-top: 1.5px solid var(--border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  z-index: 150;
+  padding: 0 8px;
+  align-items: center;
+  justify-content: space-around;
+  transition: background var(--transition), border-color var(--transition);
+}
+.mobile-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: background var(--transition), color var(--transition);
+  color: var(--text-light);
+  font-family: 'DM Sans', sans-serif;
+}
+.mobile-nav-btn.active { color: var(--accent-blue); background: var(--aside-card); }
+.mobile-nav-btn .mn-icon { font-size: 1.25rem; line-height: 1; }
+.mobile-nav-btn .mn-label { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; }
+
+/* ─── MOBILE SIDEBAR DRAWER ───────────────────────────────── */
+.mobile-drawer-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(8,20,36,0.5);
+  z-index: 180;
+  backdrop-filter: blur(4px);
+}
+.mobile-drawer-overlay.open { display: block; animation: fadeIn .2s ease; }
+.mobile-drawer {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: 280px;
+  background: var(--sidebar-bg);
+  z-index: 190;
+  padding: 28px 16px 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(.4,0,.2,1), background var(--transition);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1.5px solid var(--border);
+  overflow-y: auto;
+}
+.mobile-drawer.open { transform: translateX(0); }
+.mobile-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.mobile-drawer-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--text-dark);
+}
+.mobile-drawer-close {
+  width: 32px; height: 32px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: var(--aside-card);
+  color: var(--text-mid);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ─── MOBILE SEARCH RESULTS ───────────────────────────────── */
+.search-results-overlay {
+  display: none;
+  position: fixed;
+  top: 60px; left: 0; right: 0; bottom: 0;
+  background: var(--card-grid-bg);
+  z-index: 140;
+  overflow-y: auto;
+  padding: 16px;
+}
+.search-results-overlay.open { display: block; }
+.search-results-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text-light);
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.search-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+}
+.search-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-light);
+  font-size: 0.95rem;
+}
+.search-empty-icon { font-size: 2.5rem; display: block; margin-bottom: 12px; opacity: 0.4; }
+
+/* ─── SEARCH BADGE (unit label on result card) ────────────── */
+.search-unit-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: var(--aside-card);
+  color: var(--text-light);
+  border: 1px solid var(--border);
+  margin-bottom: 4px;
+  display: inline-block;
+}
+
+/* ─── RESPONSIVE ──────────────────────────────────────────── */
+@media (max-width: 760px) {
+  aside { display: none; }
+  .mobile-nav { display: flex; }
+  main { 
+    padding: 16px 12px 80px; 
+    grid-template-columns: 1fr; 
+  }
+  .header-search-wrap { 
+    flex: 1;
+    max-width: none;
+    margin-left: 6px;
+  }
+  .header-username { display: none; }
+  .header-clock { display: none; }
+  .header-logo-icon { width: 30px; height: 30px; font-size: 0.9rem; }
+  .header-title { font-size: 0.95rem; }
+  .header-clock-wrap { gap: 4px; }
+  .theme-toggle { width: 30px; height: 30px; font-size: 0.88rem; }
+  .tabs-bar { padding: 0 12px; }
+  .tab { padding: 10px 14px 9px; font-size: 0.78rem; }
+  .layout { min-height: calc(100vh - 60px - 44px - 62px); }
+  .panel { width: 96%; max-height: 92vh; }
+  .unit-header-title { font-size: 1.05rem; }
+  .search-results-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-logo">
+    <div class="header-logo-icon">📐</div>
+    <span class="header-title">Métodos Numéricos</span>
+  </div>
+  <div class="header-search-wrap">
+    <span class="s-icon">🔍</span>
+    <input class="header-search" type="text" placeholder="Buscar…" id="searchInput" oninput="filterCards()">
+  </div>
+  <div class="header-clock-wrap">
+    <div class="header-clock" id="clock">--:--:--</div>
+    <button class="theme-toggle" id="themeToggle" title="Cambiar tema" onclick="toggleTheme()">
+      <span class="t-sun">☀️</span>
+      <span class="t-moon">🌙</span>
+    </button>
+  </div>
+  <div class="header-user">
+    <div class="avatar">MN</div>
+    <span class="header-username">MN</span>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs-bar" id="tabsBar"></div>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <aside>
+    <div class="av-watermark">MN</div>
+
+  </aside>
+
+  <div id="mainWrapper" style="flex:1; overflow:hidden;"></div>
+</div>
+
+<!-- MOBILE DRAWER OVERLAY -->
+<div class="mobile-drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="mobile-drawer" id="mobileDrawer">
+  <div class="mobile-drawer-header">
+    <span class="mobile-drawer-title">Unidades</span>
+    <button class="mobile-drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div id="drawerUnits"></div>
+</div>
+
+<!-- SEARCH RESULTS OVERLAY -->
+<div class="search-results-overlay" id="searchOverlay">
+  <div class="search-results-title" id="searchResultsTitle">Resultados</div>
+  <div class="search-results-grid" id="searchResultsGrid"></div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mobile-nav">
+  <button class="mobile-nav-btn active" id="mnHome" onclick="mobileNavHome()">
+    <span class="mn-icon">🏠</span>
+    <span class="mn-label">Inicio</span>
+  </button>
+  <button class="mobile-nav-btn" id="mnUnits" onclick="mobileNavUnits()">
+    <span class="mn-icon">📚</span>
+    <span class="mn-label">Unidades</span>
+  </button>
+  <button class="mobile-nav-btn" id="mnSearch" onclick="mobileNavSearch()">
+    <span class="mn-icon">🔍</span>
+    <span class="mn-label">Buscar</span>
+  </button>
+  <button class="mobile-nav-btn" id="mnTheme" onclick="toggleTheme()">
+    <span class="mn-icon" id="mnThemeIcon">☀️</span>
+    <span class="mn-label">Tema</span>
+  </button>
+</nav>
+
+<!-- OVERLAY / MODAL -->
+<div class="overlay" id="overlay" onclick="closePanel(event)">
+  <div class="panel" id="panel">
+    <div class="panel-header">
+      <span class="panel-title" id="panelTitle">Tema</span>
+      <button class="panel-close" onclick="closeOverlay()">✕</button>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+  </div>
+</div>
+
+<script>
+// ─── THEME TOGGLE ───────────────────────────────────────────────────────────
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('mn-theme', isDark ? 'light' : 'dark');
+  const el = document.getElementById('mnThemeIcon');
+  if (el) el.textContent = isDark ? '☀️' : '🌙';
+}
+// Apply saved theme
+(function() {
+  const saved = localStorage.getItem('mn-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  // Sync mobile icon after DOM ready
+  window.addEventListener('DOMContentLoaded', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const el = document.getElementById('mnThemeIcon');
+    if (el) el.textContent = isDark ? '🌙' : '☀️';
+  });
+})();
+
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const UNITS = [
+  {
+    id: 1,
+    name: "Unidad 1",
+    subtitle: "Tipos de Error",
+    color: 1,
+    icon: "📏",
+    topics: [
+      {
+        title: "Error Absoluto",
+        icon: "📐",
+        graph: "errorAbs",
+        content: `<strong>¿Qué es el Error Absoluto?</strong><br><br>
+El error absoluto es la diferencia en valor absoluto entre el valor exacto (o verdadero) y el valor aproximado obtenido mediante un cálculo numérico.<br><br>
+<strong>Fórmula:</strong><br><br>
+<code>Eₐ = | valor exacto – valor aproximado |</code><br><br>
+<strong>Características:</strong><br><br>
+• Tiene las mismas unidades que la magnitud que se está midiendo.<br>
+• Siempre es un valor positivo (por el valor absoluto).<br>
+• Es útil cuando se conoce el valor exacto o una referencia confiable.<br>
+• No permite comparar errores entre magnitudes de diferente escala.<br><br>
+<strong>Ejemplo:</strong><br><br>
+Si el valor exacto de π es 3.14159265… y se usa la aproximación 3.1416:<br><br>
+Eₐ = |3.14159265 – 3.1416| = 0.00000735<br><br>
+<strong>Limitación:</strong> Un error absoluto de 0.01 puede ser insignificante si la magnitud es 10,000, pero muy grande si la magnitud es 0.05. Por eso se complementa con el error relativo.`
+      },
+      {
+        title: "Error Relativo",
+        icon: "📊",
+        graph: "errorRel",
+        content: `<strong>¿Qué es el Error Relativo?</strong><br><br>
+El error relativo normaliza el error absoluto respecto al valor exacto, permitiendo comparar qué tan significativo es el error en relación con la magnitud del valor medido.<br><br>
+<strong>Fórmula:</strong><br><br>
+<code>Eᵣ = | valor exacto – valor aproximado | / | valor exacto |</code><br><br>
+<strong>Características:</strong><br><br>
+• No tiene unidades (es adimensional).<br>
+• Permite comparar la precisión entre magnitudes de diferente escala.<br>
+• Cuando no se conoce el valor exacto, se usa una aproximación entre iteraciones sucesivas:<br><br>
+<code>εₐ = | (xₙ₊₁ – xₙ) / xₙ₊₁ |</code><br><br>
+<strong>Ejemplo:</strong><br><br>
+Usando el mismo caso de π ≈ 3.1416:<br><br>
+Eᵣ = 0.00000735 / 3.14159265 ≈ 0.00000234<br><br>
+<strong>Criterio de parada iterativa:</strong> En métodos iterativos, el proceso se detiene cuando εₐ es menor que una tolerancia preestablecida εₛ, garantizando el número de cifras significativas deseadas.`
+      },
+      {
+        title: "Error Porcentual",
+        icon: "💯",
+        graph: "errorPct",
+        content: `<strong>¿Qué es el Error Porcentual?</strong><br><br>
+El error porcentual es simplemente el error relativo expresado como porcentaje. Es la forma más intuitiva de comunicar la magnitud del error en contextos prácticos y de ingeniería.<br><br>
+<strong>Fórmula:</strong><br><br>
+<code>%E = | valor exacto – valor aproximado | / | valor exacto | × 100%</code><br><br>
+O equivalentemente:<br><br>
+<code>%E = Eᵣ × 100%</code><br><br>
+<strong>Ejemplo:</strong><br><br>
+Continuando con π ≈ 3.1416:<br><br>
+%E = 0.00000234 × 100% ≈ 0.000234%<br><br>
+Esto indica que la aproximación tiene un error de apenas 0.000234%, lo que es muy preciso.<br><br>
+<strong>Criterio de Scarborough:</strong> Para asegurar n cifras significativas en el resultado, el error porcentual aproximado debe cumplir:<br><br>
+<code>%εₐ &lt; εₛ = (0.5 × 10²⁻ⁿ) %</code><br><br>
+<strong>Uso práctico:</strong> Es el indicador más usado en ingeniería para reportar la calidad de una aproximación numérica, ya que es fácil de interpretar y comparar.`
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: "Unidad 2",
+    subtitle: "Raíces de Ecuaciones",
+    color: 2,
+    icon: "📈",
+    topics: [
+      {
+        title: "Método de Bisección",
+        icon: "✂️",
+        graph: "biseccion",
+        content: `<strong>¿Qué es el Método de Bisección?</strong><br><br>
+Es uno de los métodos más sencillos para encontrar raíces de ecuaciones. Se basa en el <strong>Teorema de Bolzano (Valor Intermedio)</strong>: si f es continua en [a, b] y f(a)·f(b) &lt; 0, entonces existe al menos una raíz en ese intervalo.<br><br>
+<strong>¿Cómo funciona?</strong><br><br>
+El algoritmo divide repetidamente el intervalo a la mitad y selecciona el subintervalo donde ocurre el cambio de signo:<br><br>
+1. Elegir [a, b] tal que f(a)·f(b) &lt; 0.<br>
+2. Calcular el punto medio: <strong>c = (a + b) / 2</strong><br>
+3. Evaluar f(c):<br>
+&nbsp;&nbsp;– Si f(c) ≈ 0, entonces c es la raíz.<br>
+&nbsp;&nbsp;– Si f(a)·f(c) &lt; 0, la raíz está en [a, c] → actualizar b = c.<br>
+&nbsp;&nbsp;– Si no, la raíz está en [c, b] → actualizar a = c.<br>
+4. Repetir hasta que el error sea menor que la tolerancia ε.<br><br>
+<strong>Cota de error:</strong> |pₙ – p| ≤ (b – a) / 2ⁿ<br><br>
+<strong>Ventajas:</strong> Convergencia garantizada si se cumplen las condiciones iniciales. Simple de implementar.<br><br>
+<strong>Desventajas:</strong> Convergencia lineal (lenta). No maneja múltiples raíces ni raíces complejas.`
+      },
+      {
+        title: "Falsa Posición",
+        icon: "📉",
+        graph: "secante",
+        content: `<strong>¿Qué es el Método de Falsa Posición (Regula Falsi)?</strong><br><br>
+Es un método iterativo que combina las ideas del método de bisección y del método de la secante. Al igual que bisección, parte de un intervalo [a, b] con f(a)·f(b) &lt; 0, pero en lugar de usar el punto medio, usa la <strong>intersección de la recta secante</strong> con el eje X como nueva aproximación.<br><br>
+<strong>Fórmula principal:</strong><br><br>
+<code>c = b – f(b) · (b – a) / (f(b) – f(a))</code><br><br>
+<strong>Algoritmo:</strong><br><br>
+1. Verificar que f(a)·f(b) &lt; 0 (cambio de signo).<br>
+2. Calcular c con la fórmula anterior.<br>
+3. Evaluar f(c):<br>
+&nbsp;&nbsp;– Si f(c) ≈ 0, c es la raíz.<br>
+&nbsp;&nbsp;– Si f(a)·f(c) &lt; 0, actualizar b = c.<br>
+&nbsp;&nbsp;– Si no, actualizar a = c.<br>
+4. Repetir hasta alcanzar la tolerancia deseada.<br><br>
+<strong>Diferencias con Bisección:</strong> La falsa posición usa una estimación ponderada de la raíz (basada en los valores de f) en lugar del punto medio geométrico, lo que suele dar convergencia más rápida.<br><br>
+<strong>Desventaja:</strong> Si la función es convexa o cóncava cerca de la raíz, uno de los extremos del intervalo puede quedar fijo, haciendo la convergencia muy lenta.`
+      },
+    ]
+  },
+  {
+    id: 3,
+    name: "Unidad 3",
+    subtitle: "Sistemas Lineales",
+    color: 3,
+    icon: "🔢",
+    topics: [
+      {
+        title: "Eliminación de Gauss",
+        icon: "🧮",
+        graph: "gauss",
+        content: `<strong>¿Qué es la Eliminación de Gauss?</strong><br><br>
+Es uno de los algoritmos más fundamentales del álgebra lineal para resolver sistemas de ecuaciones lineales de la forma <strong>Ax = b</strong>. Lleva el nombre de Carl Friedrich Gauss (1777–1855).<br><br>
+<strong>Idea principal:</strong><br><br>
+Transformar la <strong>matriz aumentada [A | b]</strong> del sistema mediante operaciones elementales de fila hasta obtener una forma <strong>triangular superior (escalonada)</strong>, para luego resolverla por sustitución regresiva.<br><br>
+<strong>Operaciones elementales permitidas:</strong><br><br>
+• Intercambiar dos filas: Rᵢ ↔ Rⱼ<br>
+• Multiplicar una fila por un escalar k ≠ 0: k·Rᵢ<br>
+• Sumar a una fila un múltiplo de otra: Rᵢ + k·Rⱼ<br><br>
+<strong>Pasos del algoritmo:</strong><br><br>
+1. Construir la matriz aumentada [A | b].<br>
+2. Para cada columna pivote, eliminar los coeficientes debajo del pivote usando operaciones de fila.<br>
+3. Obtener la forma escalonada (triangular superior).<br>
+4. Aplicar <strong>sustitución regresiva</strong> para obtener los valores de las incógnitas.<br><br>
+<strong>Pivoteo parcial:</strong> Si el elemento pivote es cero o muy pequeño, se intercambian filas para mejorar la estabilidad numérica.<br><br>
+<strong>Complejidad:</strong> O(n³) operaciones para un sistema de n×n.`
+      },
+      {
+        title: "Gauss-Jordan",
+        icon: "📋",
+        graph: "gauss",
+        content: `
+          <strong>¿Qué es el Método de Gauss-Jordan?</strong><br><br>
+          El método de Gauss-Jordan es una extensión de la Eliminación de Gauss. En lugar de detenerse en la forma triangular superior, continúa las operaciones de fila hasta obtener la <strong>matriz identidad</strong> en el lado izquierdo de la matriz aumentada, obteniendo directamente la solución sin necesidad de sustitución regresiva.<br><br>
+          <strong>Diferencia con Gauss simple:</strong><br><br>
+          • <strong>Gauss:</strong> Triangula la matriz → aplica sustitución regresiva.<br>
+          • <strong>Gauss-Jordan:</strong> Lleva la matriz a la forma identidad → solución directa.<br><br>
+          <strong>Pasos del algoritmo:</strong><br><br>
+          1. Construir la matriz aumentada [A | b].<br>
+          2. Para cada fila i, dividir por el pivote a<sub>ii</sub> para hacer el pivote = 1.<br>
+          3. Eliminar todos los demás elementos de la columna i (arriba y abajo del pivote).<br>
+          4. Repetir para cada columna hasta obtener [I | x].<br><br>
+          <strong>Fórmula de eliminación:</strong><br><br>
+          <code>Rₖ ← Rₖ − (aₖᵢ / aᵢᵢ) · Rᵢ,  para todo k ≠ i</code><br><br>
+          <strong>Ventajas:</strong> No requiere sustitución regresiva. También se usa para calcular la inversa de una matriz colocando [A | I] y obteniendo [I | A⁻¹].<br><br>
+          <strong>Complejidad:</strong> O(n³) — igual que Gauss, pero con mayor número de operaciones por columna.<br><br>
+          <hr style="margin:18px 0; border:1px solid var(--border-subtle);"><br>
+          <strong>🧮 Calculadora Gauss-Jordan 3×3</strong><br><br>
+          <p style="font-size:0.85rem; color:var(--text-mid);">Ingresa los coeficientes de la matriz aumentada [A|b] para el sistema 3×3:</p>
+          
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:16px 0; max-width:340px;">
+            <input type="number" id="g00" placeholder="a₁₁" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="g01" placeholder="a₁₂" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="g02" placeholder="a₁₃" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="g03" placeholder="b₁" style="padding:6px; border-radius:6px; border:1.5px solid var(--accent-blue); background:var(--aside-card); font-size:0.9rem;">
+            <input type="number" id="g10" placeholder="a₂₁" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="g11" placeholder="a₂₂" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="g12" placeholder="a₂₃" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="g13" placeholder="b₂" style="padding:6px; border-radius:6px; border:1.5px solid var(--accent-blue); background:var(--aside-card); font-size:0.9rem;">
+            <input type="number" id="g20" placeholder="a₃₁" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="g21" placeholder="a₃₂" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="g22" placeholder="a₃₃" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="g23" placeholder="b₃" style="padding:6px; border-radius:6px; border:1.5px solid var(--accent-blue); background:var(--aside-card); font-size:0.9rem;">
+          </div>
+          <button onclick="resolverEnPantalla()" style="background:var(--accent-blue); color:white; border:none; padding:11px 20px; border-radius:10px; cursor:pointer; font-family:'Syne'; font-weight:700; width:100%; font-size:0.95rem;">▶ Calcular Solución</button>
+          <div id="resGauss" style="margin-top:16px; padding:14px; background:var(--aside-card); border-radius:8px; font-weight:700; color:var(--text-dark); text-align:center; min-height:50px; border:1px solid var(--border);">
+            Esperando datos...
+          </div>
+        `
+      },
+      {
+        title: "Método de Jacobi",
+        icon: "🔁",
+        graph: "gaussSeidel",
+        content: `
+          <strong>¿Qué es el Método de Jacobi?</strong><br><br>
+          El método de Jacobi es un <strong>método iterativo</strong> para resolver sistemas de ecuaciones lineales Ax = b.<br><br>
+          <strong>Condición de convergencia:</strong><br><br>
+          <code>|aᵢᵢ| &gt; Σⱼ≠ᵢ |aᵢⱼ|,  para cada fila i</code><br><br>
+          <strong>Fórmula iterativa:</strong><br><br>
+          <code>xᵢ⁽ᵏ⁺¹⁾ = (1/aᵢᵢ) · (bᵢ − Σⱼ≠ᵢ aᵢⱼ · xⱼ⁽ᵏ⁾)</code><br><br>
+          <hr style="margin:18px 0; border:1px solid var(--border-subtle);"><br>
+          <strong>🔁 Calculadora Método de Jacobi 3×3</strong><br><br>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 0; max-width:340px;">
+            <input type="number" id="j00" placeholder="a₁₁" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="j01" placeholder="a₁₂" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="j02" placeholder="a₁₃" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="j03" placeholder="b₁" style="padding:6px; border-radius:6px; border:1.5px solid var(--accent-green); background:var(--aside-card); font-size:0.9rem;">
+            <input type="number" id="j10" placeholder="a₂₁" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="j11" placeholder="a₂₂" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="j12" placeholder="a₂₃" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="j13" placeholder="b₂" style="padding:6px; border-radius:6px; border:1.5px solid var(--accent-green); background:var(--aside-card); font-size:0.9rem;">
+            <input type="number" id="j20" placeholder="a₃₁" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="j21" placeholder="a₃₂" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="j22" placeholder="a₃₃" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">
+            <input type="number" id="j23" placeholder="b₃" style="padding:6px; border-radius:6px; border:1.5px solid var(--accent-green); background:var(--aside-card); font-size:0.9rem;">
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap;">
+            <label style="font-size:0.85rem; color:var(--text-mid);">Tolerancia (%):</label>
+            <input type="number" id="jTol" value="0.001" step="0.001" min="0.0001" style="padding:6px 10px; border-radius:6px; border:1px solid var(--border); width:110px; font-size:0.9rem;">
+            <label style="font-size:0.85rem; color:var(--text-mid);">Máx. iteraciones:</label>
+            <input type="number" id="jMax" value="50" min="1" max="200" style="padding:6px 10px; border-radius:6px; border:1px solid var(--border); width:80px; font-size:0.9rem;">
+          </div>
+          <button onclick="resolverJacobi()" style="background:var(--accent-green); color:white; border:none; padding:11px 20px; border-radius:10px; cursor:pointer; font-family:'Syne'; font-weight:700; width:100%; font-size:0.95rem;">▶ Iterar con Jacobi</button>
+          <div id="resJacobi" style="margin-top:16px; padding:14px; background:var(--aside-card); border-radius:8px; color:var(--text-dark); text-align:center; min-height:60px; border:1px solid var(--border); font-size:0.88rem; line-height:1.8;">
+            Esperando datos...
+          </div>
+        `
+      }
+    ]
+  },
+  {
+    id: 4, name: "Unidad 4", subtitle: "Interpolación", color: 4, icon: "📐",
+    topics: [
+      { title: "Tema 1", icon: "📝", graph: "lagrange", content: "Pon tu información aquí" },
+      { title: "Tema 2", icon: "📝", graph: "spline",   content: "Pon tu información aquí" },
+      { title: "Tema 3", icon: "📝", graph: "newton",   content: "Pon tu información aquí" }
+    ]
+  },
+  {
+    id: 5, name: "Unidad 5", subtitle: "Integración Numérica", color: 5, icon: "∫",
+    topics: [
+      { title: "Tema 1", icon: "📝", graph: "trapecio", content: "Pon tu información aquí" },
+      { title: "Tema 2", icon: "📝", graph: "simpson",  content: "Pon tu información aquí" },
+      { title: "Tema 3", icon: "📝", graph: "rk4",      content: "Pon tu información aquí" }
+    ]
+  },
+  {
+    id: 6, name: "Unidad 6", subtitle: "EDOs y Optimización", color: 6, icon: "🌀",
+    topics: [
+      { title: "Tema 1", icon: "📝", graph: "euler",    content: "Pon tu información aquí" },
+      { title: "Tema 2", icon: "📝", graph: "gradiente", content: "Pon tu información aquí" },
+      { title: "Tema 3", icon: "📝", graph: "puntoFijo", content: "Pon tu información aquí" }
+    ]
+  }
+];
+
+// ─── CLOCK ──────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── BUILD TABS ─────────────────────────────────────────────────────────────
+let activeUnit = 0;
+const tabsBar = document.getElementById('tabsBar');
+const mainWrapper = document.getElementById('mainWrapper');
+
+function buildTabs() {
+  tabsBar.innerHTML = '';
+  UNITS.forEach((u, i) => {
+    const tab = document.createElement('div');
+    tab.className = 'tab' + (i === activeUnit ? ' active' : '');
+    tab.textContent = u.name;
+    tab.onclick = () => activateTab(i);
+    tabsBar.appendChild(tab);
+  });
+}
+
+function activateTab(idx) {
+  activeUnit = idx;
+  buildTabs();
+  renderUnit(idx);
+}
+
+// ─── UNIT NAMES MAP ─────────────────────────────────────────────────────────
+const UNIT_NAMES = {
+  1: "Tipos de Error",
+  2: "Raíces de Ecuaciones",
+  3: "Sistemas Lineales",
+  4: "Interpolación",
+  5: "Integración Numérica",
+  6: "EDOs y Optimización"
+};
+
+// ─── RENDER UNIT ─────────────────────────────────────────────────────────────
+function renderUnit(idx) {
+  mainWrapper.innerHTML = '';
+  const unit = UNITS[idx];
+  const main = document.createElement('main');
+  main.classList.add('visible');
+  main.id = `main-${idx}`;
+
+  // Unit header
+  const hdr = document.createElement('div');
+  hdr.className = 'unit-header';
+  hdr.innerHTML = `
+    <div class="unit-header-badge">${unit.id}</div>
+    <div class="unit-header-info">
+      <div class="unit-header-title">${unit.name}: ${UNIT_NAMES[unit.id]}</div>
+      <div class="unit-header-sub">${unit.topics.length} tema${unit.topics.length !== 1 ? 's' : ''} · Métodos Numéricos</div>
+    </div>`;
+  main.appendChild(hdr);
+
+  unit.topics.forEach(t => {
+    main.appendChild(buildCard(t, unit.color));
+  });
+  mainWrapper.appendChild(main);
+
+  // update sidebar count
+  const total = UNITS.reduce((s,u) => s + u.topics.length, 0);
+  document.getElementById('topicCount').textContent = total;
+  const mob = document.getElementById('topicCountMobile');
+  if (mob) mob.textContent = total;
+}
+
+// ─── BUILD CARD ─────────────────────────────────────────────────────────────
+function buildCard(topic, colorIdx) {
+  const card = document.createElement('div');
+  card.className = 'topic-card';
+  card.setAttribute('data-title', topic.title.toLowerCase());
+  card.onclick = () => openTopic(topic);
+
+  card.innerHTML = `
+    <div class="topic-card-header card-hue-${colorIdx}">
+      <div class="topic-card-icon">${topic.icon || '📄'}</div>
+      <div class="topic-card-title">${topic.title}</div>
+    </div>
+    <div class="topic-card-body">
+      <div class="card-svg-area">${buildGraph(topic.graph || 'newton')}</div>
+      <div class="topic-card-footer">
+        <span class="topic-card-hint">ver tema</span>
+        <div class="topic-card-arrow">→</div>
+      </div>
+    </div>`;
+  return card;
+}
+
+// ─── INLINE GRAPHS ───────────────────────────────────────────────────────────
+function buildGraph(type) {
+  const graphs = {
+    biseccion: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="10" y1="50" x2="210" y2="50" stroke="#aac" stroke-width="1.2"/>
+      <line x1="30" y1="8" x2="30" y2="96" stroke="#aac" stroke-width="1.2"/>
+      <path d="M35,78 Q60,13 90,48 Q120,83 150,43 Q180,8 205,28" fill="none" stroke="#3a7bbf" stroke-width="2.2"/>
+      <rect x="40" y="48" width="30" height="28" fill="rgba(74,158,107,0.22)" stroke="#4a9e6b" stroke-width="1.2" stroke-dasharray="3"/>
+      <circle cx="40" cy="50" r="4" fill="#3a7bbf"/>
+      <circle cx="90" cy="26" r="4" fill="#4a9e6b"/>
+      <circle cx="120" cy="50" r="4" fill="#e0b040"/>
+      <circle cx="155" cy="50" r="4" fill="#e06060"/>
+      <text x="38" y="100" font-size="9" fill="#888">a</text>
+      <text x="200" y="100" font-size="9" fill="#888">b</text>
+    </svg>`,
+
+    newton: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="10" y1="58" x2="210" y2="58" stroke="#aac" stroke-width="1.2"/>
+      <line x1="25" y1="8" x2="25" y2="98" stroke="#aac" stroke-width="1.2"/>
+      <path d="M30,28 Q70,90 110,72 Q140,58 180,18" fill="none" stroke="#3a7bbf" stroke-width="2.2"/>
+      <circle cx="70" cy="61" r="4" fill="#4a9e6b"/>
+      <circle cx="160" cy="32" r="4" fill="#4a9e6b"/>
+      <line x1="50" y1="98" x2="175" y2="12" stroke="#4a9e6b" stroke-width="1.4" stroke-dasharray="4"/>
+      <line x1="70" y1="58" x2="70" y2="98" stroke="#888" stroke-width="1" stroke-dasharray="3"/>
+      <line x1="130" y1="58" x2="130" y2="98" stroke="#888" stroke-width="1" stroke-dasharray="3"/>
+      <text x="63" y="100" font-size="9" fill="#888">x₀</text>
+      <text x="124" y="100" font-size="9" fill="#888">x₁</text>
+    </svg>`,
+
+    secante: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="10" y1="55" x2="210" y2="55" stroke="#aac" stroke-width="1.2"/>
+      <line x1="25" y1="6" x2="25" y2="98" stroke="#aac" stroke-width="1.2"/>
+      <path d="M30,38 Q80,96 130,62 Q165,38 200,18" fill="none" stroke="#3a7bbf" stroke-width="2.2"/>
+      <circle cx="60" cy="68" r="4" fill="#4a9e6b"/>
+      <circle cx="140" cy="55" r="4" fill="#e0b040"/>
+      <line x1="40" y1="82" x2="180" y2="42" stroke="#c06060" stroke-width="1.5" stroke-dasharray="4"/>
+      <text x="55" y="100" font-size="8" fill="#888">x₀</text>
+      <text x="133" y="100" font-size="8" fill="#888">x₁</text>
+    </svg>`,
+
+    gauss: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="6" width="200" height="90" fill="rgba(245,249,252,0.5)" rx="6"/>
+      ${[["","A","B","C","b"],
+         ["1","3","1","0.5","0"],
+         ["2","2","5","1.2","-3"],
+         ["3","3.5","2.5","4.75","10"]].map((row,ri)=>
+        row.map((cell,ci)=>{
+          const x=14+ci*42, y=8+ri*22;
+          const bg=(ci===4&&ri>0)?'rgba(74,158,107,0.25)':(ri===0||ci===0)?'rgba(58,123,191,0.15)':'rgba(255,255,255,0.6)';
+          return `<rect x="${x}" y="${y}" width="40" height="18" fill="${bg}" stroke="#cde" stroke-width="0.5" rx="2"/>
+                  <text x="${x+20}" y="${y+12}" font-size="7" text-anchor="middle" fill="#355">${cell}</text>`;
+        }).join('')
+      ).join('')}
+    </svg>`,
+
+    lagrange: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="10" y1="75" x2="210" y2="75" stroke="#aac" stroke-width="1.2"/>
+      <line x1="20" y1="6" x2="20" y2="96" stroke="#aac" stroke-width="1.2"/>
+      <path d="M25,72 Q55,18 90,48 Q130,78 165,28 Q190,8 205,38" fill="none" stroke="#3a7bbf" stroke-width="2"/>
+      ${[[40,52],[80,36],[120,68],[165,30],[195,42]].map(([x,y])=>
+        `<circle cx="${x}" cy="${y}" r="4" fill="#4a9e6b" stroke="#fff" stroke-width="1.5"/>
+         <line x1="${x}" y1="${y}" x2="${x}" y2="75" stroke="#888" stroke-width="0.8" stroke-dasharray="2"/>`
+      ).join('')}
+    </svg>`,
+
+    spline: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="10" y1="70" x2="210" y2="70" stroke="#aac" stroke-width="1.2"/>
+      <path d="M25,68 C45,68 55,22 75,38 C95,52 105,76 125,62 C145,48 165,18 195,32" fill="none" stroke="#3a7bbf" stroke-width="2.5"/>
+      <path d="M25,68 C45,68 55,22 75,38" fill="none" stroke="#4a9e6b" stroke-width="1.5" stroke-dasharray="4"/>
+      <path d="M75,38 C95,52 105,76 125,62" fill="none" stroke="#e0b040" stroke-width="1.5" stroke-dasharray="4"/>
+      <path d="M125,62 C145,48 165,18 195,32" fill="none" stroke="#e06060" stroke-width="1.5" stroke-dasharray="4"/>
+      ${[[75,38],[125,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#3a7bbf" stroke-width="2"/>`).join('')}
+    </svg>`,
+
+    trapecio: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="10" y1="85" x2="210" y2="85" stroke="#aac" stroke-width="1.2"/>
+      <path d="M30,75 Q70,18 110,46 Q150,75 190,28" fill="none" stroke="#3a7bbf" stroke-width="2.2"/>
+      ${[[30,75],[70,32],[110,46],[150,62],[190,28]].map(([x,y],i,arr)=>{
+        if(i===arr.length-1) return '';
+        const nx=arr[i+1][0], ny=arr[i+1][1];
+        return `<polygon points="${x},85 ${x},${y} ${nx},${ny} ${nx},85" fill="rgba(74,158,107,0.18)" stroke="#4a9e6b" stroke-width="1"/>`;
+      }).join('')}
+    </svg>`,
+
+    simpson: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="10" y1="85" x2="210" y2="85" stroke="#aac" stroke-width="1.2"/>
+      <path d="M30,75 Q70,18 110,46 Q150,75 190,28" fill="none" stroke="#3a7bbf" stroke-width="2.2"/>
+      <path d="M30,85 Q70,32 110,46 L110,85 Z" fill="rgba(74,158,107,0.22)" stroke="#4a9e6b" stroke-width="1"/>
+      <path d="M110,85 Q150,62 190,28 L190,85 Z" fill="rgba(58,123,191,0.18)" stroke="#3a7bbf" stroke-width="1"/>
+      <text x="58" y="99" font-size="8" fill="#4a9e6b">S₁</text>
+      <text x="148" y="99" font-size="8" fill="#3a7bbf">S₂</text>
+    </svg>`,
+
+    euler: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="10" y1="50" x2="210" y2="50" stroke="#aac" stroke-width="1.2"/>
+      <line x1="25" y1="8" x2="25" y2="96" stroke="#aac" stroke-width="1.2"/>
+      <path d="M30,76 Q80,8 180,38" fill="none" stroke="#3a7bbf" stroke-width="2" stroke-dasharray="5,3"/>
+      <polyline points="30,76 65,55 100,40 135,32 170,28" fill="none" stroke="#e06060" stroke-width="2"/>
+      ${[[30,76],[65,55],[100,40],[135,32],[170,28]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#e06060" stroke="#fff" stroke-width="1"/>`).join('')}
+      <text x="120" y="22" font-size="8" fill="#3a7bbf" font-style="italic">exacta</text>
+      <text x="115" y="99" font-size="8" fill="#e06060">Euler</text>
+    </svg>`,
+
+    rk4: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="10" y1="50" x2="210" y2="50" stroke="#aac" stroke-width="1.2"/>
+      <path d="M30,76 Q80,8 180,38" fill="none" stroke="#3a7bbf" stroke-width="2" stroke-dasharray="5,3"/>
+      <polyline points="30,76 65,54 100,38 135,31 170,27" fill="none" stroke="#4a9e6b" stroke-width="2"/>
+      ${[[30,76],[65,54],[100,38],[135,31],[170,27]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#4a9e6b" stroke="#fff" stroke-width="1"/>`).join('')}
+      <text x="40" y="16" font-size="7.5" fill="#555">k₁  k₂  k₃  k₄</text>
+    </svg>`,
+
+    gaussSeidel: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="110" y1="8" x2="110" y2="95" stroke="#dde" stroke-width="1"/>
+      <line x1="10" y1="50" x2="210" y2="50" stroke="#dde" stroke-width="1"/>
+      ${[60,80,95,103,107,109].map((x,i)=>{
+        const y=50-(i%2===0?1:-1)*Math.pow(0.6,i)*32;
+        const px=i===0?60:([60,80,95,103,107,109][i-1]);
+        const py=i===0?50:50-(i%2===0?-1:1)*Math.pow(0.6,i-1)*32;
+        return `<circle cx="${x}" cy="${y}" r="4" fill="${['#e06060','#e0b040','#4a9e6b','#3a7bbf','#9b59b6','#e67e22'][i]}"/>
+                ${i>0?`<line x1="${px}" y1="${py}" x2="${x}" y2="${y}" stroke="#99b" stroke-width="1.2" stroke-dasharray="3"/>`:''}`;
+      }).join('')}
+      <text x="85" y="100" font-size="8" fill="#888">Iteraciones</text>
+    </svg>`,
+
+    gradiente: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="110" cy="50" rx="85" ry="40" fill="none" stroke="#d0e8f0" stroke-width="1.5"/>
+      <ellipse cx="110" cy="50" rx="60" ry="26" fill="none" stroke="#b8d8f0" stroke-width="1.5"/>
+      <ellipse cx="110" cy="50" rx="36" ry="14" fill="none" stroke="#9ac8e8" stroke-width="1.5"/>
+      <ellipse cx="110" cy="50" rx="14" ry="5" fill="rgba(74,158,107,0.3)" stroke="#4a9e6b" stroke-width="1.5"/>
+      <polyline points="30,32 60,44 85,49 100,50 108,50" fill="none" stroke="#e06060" stroke-width="2"/>
+      ${[[30,32],[60,44],[85,49],[100,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#e06060" stroke="#fff" stroke-width="1"/>`).join('')}
+      <circle cx="110" cy="50" r="4" fill="#4a9e6b" stroke="#fff" stroke-width="1.5"/>
+    </svg>`,
+
+    puntoFijo: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="10" y1="96" x2="210" y2="8" stroke="#dde" stroke-width="1.2"/>
+      <path d="M20,86 Q60,8 100,46 Q140,86 200,22" fill="none" stroke="#3a7bbf" stroke-width="2.2"/>
+      ${[[45,72],[70,56],[93,48],[110,45]].map(([x,y],i)=>{
+        const gx=x, gy=96-(x-10)*0.44;
+        return `<line x1="${gx}" y1="${gy}" x2="${gx}" y2="${y}" stroke="#e0b040" stroke-width="1" stroke-dasharray="3"/>
+                <circle cx="${gx}" cy="${y}" r="3.5" fill="${['#e06060','#e0b040','#4a9e6b','#3a7bbf'][i]}"/>`;
+      }).join('')}
+    </svg>`,
+
+    errorAbs: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="110" y1="12" x2="110" y2="88" stroke="#3a7bbf" stroke-width="2.5" stroke-dasharray="4"/>
+      <circle cx="70" cy="50" r="8" fill="rgba(74,158,107,0.2)" stroke="#4a9e6b" stroke-width="2"/>
+      <circle cx="150" cy="50" r="8" fill="rgba(224,96,96,0.2)" stroke="#e06060" stroke-width="2"/>
+      <text x="60" y="54" text-anchor="middle" font-size="9" fill="#4a9e6b" font-weight="bold">x̂</text>
+      <text x="150" y="54" text-anchor="middle" font-size="9" fill="#e06060" font-weight="bold">x</text>
+      <line x1="78" y1="50" x2="142" y2="50" stroke="#e0b040" stroke-width="2" marker-end="url(#arr)"/>
+      <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#e0b040"/></marker></defs>
+      <text x="110" y="44" text-anchor="middle" font-size="8" fill="#e0b040">Eₐ</text>
+      <text x="30" y="85" font-size="8" fill="#888">|exacto − aprox|</text>
+    </svg>`,
+
+    errorRel: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="35" width="200" height="30" fill="rgba(58,123,191,0.08)" rx="4" stroke="#3a7bbf" stroke-width="1"/>
+      <rect x="10" y="35" width="46" height="30" fill="rgba(224,96,96,0.22)" rx="4" stroke="#e06060" stroke-width="1.2"/>
+      <text x="110" y="55" text-anchor="middle" font-size="8.5" fill="#3a7bbf">valor exacto</text>
+      <text x="32" y="55" text-anchor="middle" font-size="7.5" fill="#e06060">error</text>
+      <text x="110" y="22" text-anchor="middle" font-size="9" fill="#555" font-weight="bold">Eᵣ = Eₐ / |x_exacto|</text>
+      <text x="110" y="82" text-anchor="middle" font-size="8" fill="#888">adimensional</text>
+    </svg>`,
+
+    errorPct: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="14" y="72" width="192" height="16" fill="rgba(200,220,240,0.3)" rx="4" stroke="#aac" stroke-width="1"/>
+      <rect x="14" y="72" width="80" height="16" fill="rgba(74,158,107,0.35)" rx="4"/>
+      <text x="54" y="84" text-anchor="middle" font-size="8.5" fill="#2a6a4a" font-weight="bold">36.4%</text>
+      <text x="160" y="84" font-size="8" fill="#888">100%</text>
+      <text x="110" y="20" text-anchor="middle" font-size="10" fill="#3a7bbf" font-weight="bold">%E = Eᵣ × 100%</text>
+      <circle cx="80" cy="45" r="22" fill="none" stroke="#4a9e6b" stroke-width="3" stroke-dasharray="30 70" stroke-dashoffset="25"/>
+      <text x="80" y="49" text-anchor="middle" font-size="10" fill="#4a9e6b" font-weight="bold">%</text>
+    </svg>`
+  };
+  return graphs[type] || graphs['newton'];
+}
+
+// ─── OPEN TOPIC PANEL ───────────────────────────────────────────────────────
+function openTopic(topic) {
+  document.getElementById('panelTitle').textContent = topic.title;
+  const isPlaceholder = topic.content === 'Pon tu información aquí';
+  document.getElementById('panelBody').innerHTML = `
+    <div style="
+      width:100%;
+      min-height:300px;
+      border:1.5px ${isPlaceholder ? 'dashed var(--border)' : 'solid var(--border-subtle)'};
+      border-radius:12px;
+      padding:22px;
+      font-family:'DM Sans',sans-serif;
+      font-size:0.9rem;
+      color:${isPlaceholder ? 'var(--text-light)' : 'var(--panel-text)'};
+      line-height:1.78;
+      background:var(--card-grid-bg);
+    ">${topic.content}</div>
+  `;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeOverlay() { document.getElementById('overlay').classList.remove('open'); }
+function closePanel(e) { if (e.target === document.getElementById('overlay')) closeOverlay(); }
+
+// ─── GLOBAL SEARCH ──────────────────────────────────────────────────────────
+function filterCards() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const overlay = document.getElementById('searchOverlay');
+
+  if (!q) {
+    overlay.classList.remove('open');
+    // restore normal view — show all cards in current unit
+    document.querySelectorAll('.topic-card').forEach(c => c.style.display = '');
+    return;
+  }
+
+  // Search across ALL units
+  const results = [];
+  UNITS.forEach(unit => {
+    unit.topics.forEach(topic => {
+      if (topic.title.toLowerCase().includes(q) || topic.content.toLowerCase().includes(q)) {
+        results.push({ topic, unit });
+      }
+    });
+  });
+
+  const grid = document.getElementById('searchResultsGrid');
+  const title = document.getElementById('searchResultsTitle');
+  title.textContent = results.length
+    ? `${results.length} resultado${results.length !== 1 ? 's' : ''} para "${q}"`
+    : `Sin resultados para "${q}"`;
+
+  grid.innerHTML = '';
+  if (!results.length) {
+    grid.innerHTML = `<div class="search-empty"><span class="search-empty-icon">🔎</span>No se encontraron temas que coincidan.</div>`;
+  } else {
+    results.forEach(({ topic, unit }) => {
+      const card = buildCard(topic, unit.color);
+      // Insert unit badge
+      const badge = document.createElement('span');
+      badge.className = 'search-unit-badge';
+      badge.textContent = unit.name;
+      card.querySelector('.topic-card-body').prepend(badge);
+      grid.appendChild(card);
+    });
+  }
+
+  overlay.classList.add('open');
+}
+
+function showAll() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchOverlay').classList.remove('open');
+  document.querySelectorAll('.topic-card').forEach(c => c.style.display = '');
+}
+function scrollTop() { window.scrollTo({top:0, behavior:'smooth'}); }
+
+function openInfo() {
+  document.getElementById('panelTitle').textContent = 'ℹ️  Acerca de';
+  document.getElementById('panelBody').innerHTML = `
+    <div style="padding:4px 0;">
+      <p style="font-size:0.87rem; color:var(--text-mid); line-height:1.7; margin-bottom:16px;">
+        <strong style="color:var(--text-dark);">Métodos Numéricos</strong> es una aplicación educativa interactiva que cubre los principales algoritmos utilizados en el cómputo científico y la ingeniería.
+      </p>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.92rem;color:var(--text-dark);margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid var(--border-subtle);">Contenido</div>
+      <p style="font-size:0.87rem; color:var(--text-mid); line-height:1.7; margin-bottom:16px;">6 unidades temáticas: tipos de error, raíces de ecuaciones, sistemas lineales, interpolación, integración y EDOs.</p>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.92rem;color:var(--text-dark);margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid var(--border-subtle);">Desarrollado por</div>
+      <p style="font-size:0.87rem; color:var(--text-mid);">AV — Camilo · ${new Date().getFullYear()}</p>
+    </div>
+  `;
+  document.getElementById('overlay').classList.add('open');
+}
+
+// ─── GAUSS-JORDAN SOLVER ────────────────────────────────────────────────────
+function resolverEnPantalla() {
+  let m = [
+    [parseFloat(document.getElementById('g00').value), parseFloat(document.getElementById('g01').value), parseFloat(document.getElementById('g02').value), parseFloat(document.getElementById('g03').value)],
+    [parseFloat(document.getElementById('g10').value), parseFloat(document.getElementById('g11').value), parseFloat(document.getElementById('g12').value), parseFloat(document.getElementById('g13').value)],
+    [parseFloat(document.getElementById('g20').value), parseFloat(document.getElementById('g21').value), parseFloat(document.getElementById('g22').value), parseFloat(document.getElementById('g23').value)]
+  ];
+  for (let i = 0; i < 3; i++) {
+    if (isNaN(m[i][0]) || isNaN(m[i][1]) || isNaN(m[i][2]) || isNaN(m[i][3])) {
+      document.getElementById('resGauss').innerText = "Por favor, completa todos los campos.";
+      return;
+    }
+  }
+  let n = 3;
+  for (let i = 0; i < n; i++) {
+    let pivote = m[i][i];
+    if (Math.abs(pivote) < 1e-10) { document.getElementById('resGauss').innerText = "Error: Pivote nulo."; return; }
+    for (let j = 0; j <= n; j++) m[i][j] /= pivote;
+    for (let k = 0; k < n; k++) {
+      if (k !== i) { let f = m[k][i]; for (let j = 0; j <= n; j++) m[k][j] -= f * m[i][j]; }
+    }
+  }
+  let sol = m.map(r => r[n].toFixed(4));
+  document.getElementById('resGauss').innerHTML =
+    "✅ Solución:<br>x = " + sol[0] + " &nbsp;|&nbsp; y = " + sol[1] + " &nbsp;|&nbsp; z = " + sol[2];
+}
+
+// ─── JACOBI SOLVER ──────────────────────────────────────────────────────────
+function resolverJacobi() {
+  const ids = ['j00','j01','j02','j03','j10','j11','j12','j13','j20','j21','j22','j23'];
+  const vals = ids.map(id => parseFloat(document.getElementById(id).value));
+  if (vals.some(isNaN)) { document.getElementById('resJacobi').innerHTML = "⚠️ Por favor completa todos los campos."; return; }
+  const A = [[vals[0],vals[1],vals[2]],[vals[4],vals[5],vals[6]],[vals[8],vals[9],vals[10]]];
+  const b = [vals[3], vals[7], vals[11]];
+  const tol = parseFloat(document.getElementById('jTol').value) || 0.001;
+  const maxIter = parseInt(document.getElementById('jMax').value) || 50;
+  let warning = '';
+  for (let i=0;i<3;i++) {
+    const d=Math.abs(A[i][i]);
+    const off=[0,1,2].filter(j=>j!==i).reduce((s,j)=>s+Math.abs(A[i][j]),0);
+    if (d<=off) { warning='<span style="color:#b06060;">⚠️ No es diagonal dominante, puede no converger.</span><br>'; break; }
+  }
+  let x=[0,0,0], iter=0, converged=false;
+  while (iter<maxIter) {
+    const xN=[0,0,0];
+    for (let i=0;i<3;i++) {
+      let sum=b[i];
+      for (let j=0;j<3;j++) { if (j!==i) sum-=A[i][j]*x[j]; }
+      xN[i]=sum/A[i][i];
+    }
+    const errs=xN.map((xi,i)=>Math.abs((xi-x[i])/(Math.abs(xi)>1e-10?xi:1e-10))*100);
+    iter++; x=xN;
+    if (errs.every(e=>e<tol)) { converged=true; break; }
+  }
+  const res=document.getElementById('resJacobi');
+  if (converged) {
+    res.innerHTML=warning+`✅ <strong>Convergió en ${iter} iteraciones</strong><br><br>x = <strong>${x[0].toFixed(6)}</strong> &nbsp;|&nbsp; y = <strong>${x[1].toFixed(6)}</strong> &nbsp;|&nbsp; z = <strong>${x[2].toFixed(6)}</strong>`;
+  } else {
+    res.innerHTML=warning+`⚠️ No convergió en ${maxIter} iteraciones.<br>Aprox: x ≈ ${x[0].toFixed(6)} | y ≈ ${x[1].toFixed(6)} | z ≈ ${x[2].toFixed(6)}`;
+  }
+}
+
+// ─── MOBILE NAV ─────────────────────────────────────────────────────────────
+function setMobileNavActive(id) {
+  ['mnHome','mnUnits','mnSearch','mnTheme'].forEach(i => {
+    document.getElementById(i).classList.remove('active');
+  });
+  if (id) document.getElementById(id).classList.add('active');
+}
+
+function mobileNavHome() {
+  showAll();
+  setMobileNavActive('mnHome');
+  closeDrawer();
+  document.getElementById('searchOverlay').classList.remove('open');
+}
+
+function mobileNavUnits() {
+  setMobileNavActive('mnUnits');
+  openDrawer();
+}
+
+function mobileNavSearch() {
+  setMobileNavActive('mnSearch');
+  document.getElementById('searchInput').focus();
+}
+
+function openDrawer() {
+  document.getElementById('mobileDrawer').classList.add('open');
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  // Build unit list in drawer
+  const wrap = document.getElementById('drawerUnits');
+  wrap.innerHTML = '';
+  UNITS.forEach((u, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'sidebar-btn' + (i === activeUnit ? ' active' : '');
+    if (i === activeUnit) btn.style.cssText = 'color:var(--accent-blue);border-color:var(--accent-blue-light);';
+    btn.innerHTML = `<span class="sb-icon">${u.icon}</span> ${u.name}: ${u.subtitle || ''}`;
+    btn.onclick = () => { activateTab(i); closeDrawer(); setMobileNavActive('mnHome'); };
+    wrap.appendChild(btn);
+  });
+}
+
+function closeDrawer() {
+  document.getElementById('mobileDrawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ─── INIT ───────────────────────────────────────────────────────────────────
+buildTabs();
+renderUnit(0);
+</script>
+</body>
+</html>
