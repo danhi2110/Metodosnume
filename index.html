@@ -1244,31 +1244,75 @@ Transformar la <strong>matriz aumentada [A | b]</strong> del sistema mediante op
             Esperando datos...
           </div>
         `
+      },
+      {
+        title: "Gauss-Seidel",
+        icon: "🔄",
+        graph: "gaussSeidel",
+        content: `
+          <strong>¿Qué es el Método de Gauss-Seidel?</strong><br><br>
+          El método de Gauss-Seidel es una mejora del método de Jacobi. La diferencia clave es que <strong>usa inmediatamente</strong> los valores actualizados de las incógnitas en cuanto están disponibles dentro de la misma iteración, en lugar de esperar al final del ciclo completo.<br><br>
+          <strong>Fórmula iterativa:</strong><br><br>
+          <code>xᵢ⁽ᵏ⁺¹⁾ = (1/aᵢᵢ) · (bᵢ − Σⱼ&lt;ᵢ aᵢⱼ·xⱼ⁽ᵏ⁺¹⁾ − Σⱼ&gt;ᵢ aᵢⱼ·xⱼ⁽ᵏ⁾)</code><br><br>
+          <strong>Diferencia con Jacobi:</strong><br><br>
+          • <strong>Jacobi:</strong> todas las x se actualizan al finalizar la iteración (usa solo valores del paso anterior).<br>
+          • <strong>Gauss-Seidel:</strong> cada xᵢ se actualiza con los valores más recientes disponibles, lo que acelera la convergencia.<br><br>
+          <strong>Condición de convergencia:</strong> Al igual que Jacobi, converge si la matriz es de <em>diagonal dominante</em>:<br><br>
+          <code>|aᵢᵢ| &gt; Σⱼ≠ᵢ |aᵢⱼ|, para cada fila i</code><br><br>
+          En general, Gauss-Seidel converge al doble de velocidad que Jacobi para los mismos sistemas.<br><br>
+          <hr style="margin:18px 0; border:1px solid var(--border-subtle);"><br>
+          <strong>🔄 Calculadora Gauss-Seidel 3×3</strong><br><br>
+          <p style="font-size:0.85rem; color:var(--text-mid);">Ingresa los coeficientes de la matriz aumentada [A|b]:</p>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 0; max-width:340px;">
+            <input type="number" id="gs00" placeholder="a₁₁" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem; background:var(--input-bg); color:var(--text-dark);">
+            <input type="number" id="gs01" placeholder="a₁₂" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem; background:var(--input-bg); color:var(--text-dark);">
+            <input type="number" id="gs02" placeholder="a₁₃" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem; background:var(--input-bg); color:var(--text-dark);">
+            <input type="number" id="gs03" placeholder="b₁" style="padding:6px; border-radius:6px; border:1.5px solid var(--accent-teal); background:var(--aside-card); font-size:0.9rem; color:var(--text-dark);">
+            <input type="number" id="gs10" placeholder="a₂₁" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem; background:var(--input-bg); color:var(--text-dark);">
+            <input type="number" id="gs11" placeholder="a₂₂" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem; background:var(--input-bg); color:var(--text-dark);">
+            <input type="number" id="gs12" placeholder="a₂₃" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem; background:var(--input-bg); color:var(--text-dark);">
+            <input type="number" id="gs13" placeholder="b₂" style="padding:6px; border-radius:6px; border:1.5px solid var(--accent-teal); background:var(--aside-card); font-size:0.9rem; color:var(--text-dark);">
+            <input type="number" id="gs20" placeholder="a₃₁" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem; background:var(--input-bg); color:var(--text-dark);">
+            <input type="number" id="gs21" placeholder="a₃₂" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem; background:var(--input-bg); color:var(--text-dark);">
+            <input type="number" id="gs22" placeholder="a₃₃" style="padding:6px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem; background:var(--input-bg); color:var(--text-dark);">
+            <input type="number" id="gs23" placeholder="b₃" style="padding:6px; border-radius:6px; border:1.5px solid var(--accent-teal); background:var(--aside-card); font-size:0.9rem; color:var(--text-dark);">
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap;">
+            <label style="font-size:0.85rem; color:var(--text-mid);">Tolerancia (%):</label>
+            <input type="number" id="gsTol" value="0.001" step="0.001" min="0.0001" style="padding:6px 10px; border-radius:6px; border:1px solid var(--border); width:110px; font-size:0.9rem; background:var(--input-bg); color:var(--text-dark);">
+            <label style="font-size:0.85rem; color:var(--text-mid);">Máx. iter.:</label>
+            <input type="number" id="gsMax" value="50" min="1" max="200" style="padding:6px 10px; border-radius:6px; border:1px solid var(--border); width:80px; font-size:0.9rem; background:var(--input-bg); color:var(--text-dark);">
+          </div>
+          <button onclick="resolverGaussSeidel()" style="background:var(--accent-teal); color:white; border:none; padding:11px 20px; border-radius:10px; cursor:pointer; font-family:'Syne'; font-weight:700; width:100%; font-size:0.95rem;">▶ Iterar con Gauss-Seidel</button>
+          <div id="resGaussSeidel" style="margin-top:16px; padding:14px; background:var(--aside-card); border-radius:8px; color:var(--text-dark); text-align:center; min-height:60px; border:1px solid var(--border); font-size:0.88rem; line-height:1.8;">
+            Esperando datos...
+          </div>
+        `
       }
     ]
   },
   {
-    id: 4, name: "Unidad 4", subtitle: "Interpolación", color: 4, icon: "📐",
+    id: 4, name: "Unidad 5", subtitle: "Interpolación y Ajuste de Curvas", color: 4, icon: "📐",
     topics: [
-      { title: "Tema 1", icon: "📝", graph: "lagrange", content: "Pon tu información aquí" },
-      { title: "Tema 2", icon: "📝", graph: "spline",   content: "Pon tu información aquí" },
-      { title: "Tema 3", icon: "📝", graph: "newton",   content: "Pon tu información aquí" }
+      { title: "Polinomio de Newton", icon: "📈", graph: "newton", content: "<strong>5.1 Polinomio de Newton</strong><br><br>Utiliza diferencias divididas para construir un polinomio interpolante. Es eficiente cuando se agregan nuevos datos." },
+      { title: "Polinomio de Lagrange", icon: "📊", graph: "lagrange", content: "<strong>5.2 Polinomio de Lagrange</strong><br><br>Construye un polinomio que pasa exactamente por todos los puntos conocidos. Muy utilizado para estimar valores intermedios." },
+      { title: "Spline, Regresión y Mínimos Cuadrados", icon: "📉", graph: "spline", content: "<strong>5.3-5.6</strong><br><br>Los splines generan curvas suaves por segmentos. La regresión y correlación permiten analizar relaciones entre variables. El método de mínimos cuadrados obtiene la curva que mejor se ajusta a los datos minimizando el error." }
     ]
   },
   {
-    id: 5, name: "Unidad 5", subtitle: "Integración Numérica", color: 5, icon: "∫",
+    id: 5, name: "Unidad 4", subtitle: "Diferenciación e Integración Numérica", color: 5, icon: "∫",
     topics: [
-      { title: "Tema 1", icon: "📝", graph: "trapecio", content: "Pon tu información aquí" },
-      { title: "Tema 2", icon: "📝", graph: "simpson",  content: "Pon tu información aquí" },
-      { title: "Tema 3", icon: "📝", graph: "rk4",      content: "Pon tu información aquí" }
+      { title: "Fórmula de Tres Puntos", icon: "📍", graph: "trapecio", content: "<strong>4.1 Diferenciación Numérica</strong><br><br>La fórmula de tres puntos aproxima derivadas utilizando valores cercanos de la función.<br><br><code>f′(x)=(f(x+h)-f(x-h))/(2h)</code><br><br><strong>Calculadora</strong><br><input id='tpx' type='number' placeholder='x'><br><br><input id='tph' type='number' value='0.1' placeholder='h'><br><br><button onclick='calcTresPuntos()'>Calcular</button><div id='resTP'></div>" },
+      { title: "Regla de Simpson 1/3", icon: "🧮", graph: "simpson", content: "<strong>4.2 Integración Numérica</strong><br><br>La regla de Simpson aproxima integrales definidas mediante parábolas.<br><br><code>I=(h/3)[f(x0)+4f(x1)+f(x2)]</code><br><br><strong>Calculadora para f(x)=x²</strong><br><input id='sa' type='number' placeholder='a'><br><br><input id='sb' type='number' placeholder='b'><br><br><button onclick='calcSimpson()'>Calcular</button><div id='resSimpson'></div>" },
+      { title: "Integración Múltiple y Aplicaciones", icon: "📐", graph: "rk4", content: "<strong>4.3 Integración Múltiple</strong><br><br>Extiende la integración a funciones de dos o más variables.<br><br><strong>4.4 Aplicaciones</strong><br>• Cálculo de áreas y volúmenes.<br>• Ingeniería civil.<br>• Transferencia de calor.<br>• Procesamiento digital de señales.<br>• Modelado físico y matemático." }
     ]
   },
   {
-    id: 6, name: "Unidad 6", subtitle: "EDOs y Optimización", color: 6, icon: "🌀",
+    id: 6, name: "Unidad 6", subtitle: "Solución de Ecuaciones Diferenciales", color: 6, icon: "🌀",
     topics: [
-      { title: "Tema 1", icon: "📝", graph: "euler",    content: "Pon tu información aquí" },
-      { title: "Tema 2", icon: "📝", graph: "gradiente", content: "Pon tu información aquí" },
-      { title: "Tema 3", icon: "📝", graph: "puntoFijo", content: "Pon tu información aquí" }
+      { title: "Métodos de Un Paso", icon: "1️⃣", graph: "euler", content: "<strong>6.1</strong><br><br>Utilizan únicamente la información del punto actual. Ejemplos: Euler y Runge-Kutta." },
+      { title: "Métodos de Varios Pasos", icon: "2️⃣", graph: "gradiente", content: "<strong>6.2</strong><br><br>Utilizan información de varios puntos anteriores para mejorar la precisión." },
+      { title: "Sistemas de EDO y Aplicaciones", icon: "3️⃣", graph: "puntoFijo", content: "<strong>6.3 y 6.4</strong><br><br>Los sistemas de ecuaciones diferenciales ordinarias modelan fenómenos físicos, eléctricos y biológicos.<br><br>Aplicaciones: dinámica poblacional, circuitos eléctricos, movimiento de cuerpos y sistemas de control." }
     ]
   }
 ];
@@ -1702,6 +1746,47 @@ function resolverJacobi() {
   }
 }
 
+// ─── GAUSS-SEIDEL SOLVER ────────────────────────────────────────────────────
+function resolverGaussSeidel() {
+  const ids = ['gs00','gs01','gs02','gs03','gs10','gs11','gs12','gs13','gs20','gs21','gs22','gs23'];
+  const vals = ids.map(id => parseFloat(document.getElementById(id).value));
+  if (vals.some(isNaN)) { document.getElementById('resGaussSeidel').innerHTML = "⚠️ Por favor completa todos los campos."; return; }
+  const A = [[vals[0],vals[1],vals[2]],[vals[4],vals[5],vals[6]],[vals[8],vals[9],vals[10]]];
+  const b = [vals[3], vals[7], vals[11]];
+  const tol = parseFloat(document.getElementById('gsTol').value) || 0.001;
+  const maxIter = parseInt(document.getElementById('gsMax').value) || 50;
+
+  let warning = '';
+  for (let i = 0; i < 3; i++) {
+    const d = Math.abs(A[i][i]);
+    const off = [0,1,2].filter(j => j !== i).reduce((s,j) => s + Math.abs(A[i][j]), 0);
+    if (d <= off) { warning = '<span style="color:#b06060;">⚠️ No es diagonal dominante, puede no converger.</span><br>'; break; }
+  }
+
+  let x = [0, 0, 0], iter = 0, converged = false;
+  while (iter < maxIter) {
+    const xOld = [...x];
+    // Gauss-Seidel: usa xᵢ actualizado inmediatamente
+    for (let i = 0; i < 3; i++) {
+      let sum = b[i];
+      for (let j = 0; j < 3; j++) {
+        if (j !== i) sum -= A[i][j] * x[j]; // x[j] ya actualizado si j < i
+      }
+      x[i] = sum / A[i][i];
+    }
+    const errs = x.map((xi, i) => Math.abs((xi - xOld[i]) / (Math.abs(xi) > 1e-10 ? xi : 1e-10)) * 100);
+    iter++;
+    if (errs.every(e => e < tol)) { converged = true; break; }
+  }
+
+  const res = document.getElementById('resGaussSeidel');
+  if (converged) {
+    res.innerHTML = warning + `✅ <strong>Convergió en ${iter} iteraciones</strong><br><br>x = <strong>${x[0].toFixed(6)}</strong> &nbsp;|&nbsp; y = <strong>${x[1].toFixed(6)}</strong> &nbsp;|&nbsp; z = <strong>${x[2].toFixed(6)}</strong>`;
+  } else {
+    res.innerHTML = warning + `⚠️ No convergió en ${maxIter} iteraciones.<br>Aprox: x ≈ ${x[0].toFixed(6)} | y ≈ ${x[1].toFixed(6)} | z ≈ ${x[2].toFixed(6)}`;
+  }
+}
+
 // ─── MOBILE NAV ─────────────────────────────────────────────────────────────
 function setMobileNavActive(id) {
   ['mnHome','mnUnits','mnSearch','mnTheme'].forEach(i => {
@@ -1753,6 +1838,23 @@ function closeDrawer() {
 // ─── INIT ───────────────────────────────────────────────────────────────────
 buildTabs();
 renderUnit(0);
+
+function calcTresPuntos(){
+ let x=parseFloat(document.getElementById('tpx').value);
+ let h=parseFloat(document.getElementById('tph').value);
+ function f(v){return v*v;}
+ let r=(f(x+h)-f(x-h))/(2*h);
+ document.getElementById('resTP').innerHTML='<br><b>Derivada ≈ '+r.toFixed(6)+'</b>';
+}
+function calcSimpson(){
+ let a=parseFloat(document.getElementById('sa').value);
+ let b=parseFloat(document.getElementById('sb').value);
+ let h=(b-a)/2;
+ function f(v){return v*v;}
+ let r=(h/3)*(f(a)+4*f(a+h)+f(b));
+ document.getElementById('resSimpson').innerHTML='<br><b>Integral ≈ '+r.toFixed(6)+'</b>';
+}
+
 </script>
 </body>
 </html>
